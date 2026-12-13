@@ -25,6 +25,46 @@ addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>se
 const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:17,zoomSnap:0.5,renderer:L.svg({padding:0.4})});
 map.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors · Ontario MNR (OGL-Ontario)');
 L.control.zoom({position:'bottomright'}).addTo(map);
+// ---------- my location (GPS works without cell signal) ----------
+let meMark=null,meCirc=null,meLL=null,meAcc=0,watchId=null,follow=false,meTime=0;
+const LocCtl=L.Control.extend({options:{position:'bottomright'},onAdd(){
+ const d=L.DomUtil.create('div','leaflet-bar locbtn');
+ const a=L.DomUtil.create('a','',d);a.href='#';a.title='Show my location';a.setAttribute('role','button');a.setAttribute('aria-label','Show my location');
+ a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+ L.DomEvent.disableClickPropagation(d);L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);locTap();});
+ this._d=d;return d;}});
+const locCtl=new LocCtl().addTo(map);
+function locState(){const d=locCtl._d;d.classList.toggle('on',watchId!==null);d.classList.toggle('follow',follow);}
+function locTap(){
+ if(!('geolocation' in navigator)){hint('This device can\'t share its location',3000);return;}
+ if(watchId===null){startLoc(true);}
+ else if(!follow&&meLL){follow=true;map.setView(meLL,Math.max(map.getZoom(),14));}
+ else{stopLoc();}
+ locState();
+}
+function startLoc(fly){
+ follow=!!fly;hint('Finding you… (GPS can take a minute without signal)');
+ watchId=navigator.geolocation.watchPosition(p=>{
+  const first=!meLL;meLL=[p.coords.latitude,p.coords.longitude];meAcc=p.coords.accuracy;meTime=Date.now();
+  if(!meMark){meMark=L.marker(meLL,{pane:'route',interactive:false,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);
+   meCirc=L.circle(meLL,{radius:meAcc,pane:'route',color:'#1a73e8',weight:1,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(map);}
+  else{meMark.setLatLng(meLL);meCirc.setLatLng(meLL).setRadius(meAcc);}
+  meMark.getElement()&&meMark.getElement().firstChild.classList.remove('stale');
+  if(first){hint('');const b=D&&D.bounds;
+   if(b&&(meLL[0]<b[0]-0.05||meLL[0]>b[2]+0.05||meLL[1]<b[1]-0.05||meLL[1]>b[3]+0.05)){hint("You're outside the park, so the map can't show you yet",4000);follow=false;}
+  }
+  if(follow&&D)map.setView(meLL,first?Math.max(map.getZoom(),14):map.getZoom());
+  locState();
+ },err=>{
+  if(err.code===1){hint('Location is off for this app. Turn it on in Settings → Privacy → Location Services → Safari Websites.',6000);stopLoc();}
+  else hint('Still looking for GPS… try somewhere with open sky',4000);
+ },{enableHighAccuracy:true,maximumAge:10000,timeout:60000});
+ locState();
+}
+function stopLoc(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;follow=false;
+ if(meMark){map.removeLayer(meMark);map.removeLayer(meCirc);meMark=meCirc=null;}meLL=null;locState();}
+map.on('dragstart',()=>{if(follow){follow=false;locState();}});
+setInterval(()=>{if(meMark&&Date.now()-meTime>120000&&meMark.getElement())meMark.getElement().firstChild.classList.add('stale');},15000);
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 fitScreen();
 const panes=[['lakes',300],['mask',360],['lines',400],['marks',450],['labels',500],['route',550]];
@@ -214,6 +254,12 @@ $('#q').oninput=()=>{
 let pick=null,pts={A:null,B:null},mk={A:null,B:null},routeLayer=L.layerGroup().addTo(map),lastRoute=null;
 const hint=(t,ms)=>{$('#hint').textContent=t;$('#hint').style.display=t?'block':'none';if(ms)setTimeout(()=>hint(''),ms);};
 $('#setA').onclick=()=>{pick='A';hint('Tap the map where you want to start');document.body.classList.remove('open');};
+$('#setMe').onclick=()=>{document.body.classList.remove('open');
+ if(meLL){setPoint('A',L.latLng(meLL[0],meLL[1]));return;}
+ if(!('geolocation' in navigator)){hint('This device can\'t share its location',3000);return;}
+ if(watchId===null)startLoc(true);
+ const t=setInterval(()=>{if(meLL){clearInterval(t);setPoint('A',L.latLng(meLL[0],meLL[1]));}},500);setTimeout(()=>clearInterval(t),90000);
+};
 $('#setB').onclick=()=>{pick='B';hint('Tap the map where you want to end');document.body.classList.remove('open');};
 $('#clearR').onclick=()=>{pts={A:null,B:null};['A','B'].forEach(k=>{if(mk[k])map.removeLayer(mk[k]);mk[k]=null;});lastRoute=null;$('#aTxt').textContent=$('#bTxt').textContent='Not set';drawRoute();showRoute();};
 map.on('click',e=>{document.body.classList.remove('open');if(pick){setPoint(pick,e.latlng);pick=null;hint('');}});

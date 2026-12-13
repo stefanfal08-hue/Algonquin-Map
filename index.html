@@ -71,6 +71,14 @@ body.night .pname{color:#cfe8d6}
 #exitShot{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:900;display:none}
 body.shot header,body.shot aside{display:none!important}
 body.shot #exitShot{display:block}
+.locbtn a{font-size:0!important;display:grid!important;place-items:center}
+.locbtn a svg{width:18px;height:18px}
+.locbtn.on a{color:#1a73e8!important}
+.locbtn.follow a{background:#1a73e8!important;color:#fff!important}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 1px #0003,0 1px 6px #0006}
+.me.stale{background:#8a9aa8}
+@keyframes mepulse{0%{box-shadow:0 0 0 0 #1a73e880}100%{box-shadow:0 0 0 14px #1a73e800}}
+.me:not(.stale){animation:mepulse 2s infinite}
 body.shot.hasRoute #card{display:block}
 #loading{position:absolute;inset:0;z-index:1000;display:grid;place-items:center;background:var(--land);color:var(--ink);font-weight:600;text-align:center;padding:20px}
 .leaflet-popup-content-wrapper{border-radius:12px;background:var(--ui);color:var(--ink)}
@@ -143,6 +151,7 @@ ol.legs .p{color:var(--port);font-weight:600}
   <h2>Plan a route</h2>
   <div class="row">
    <button id="setA" type="button" class="pri">Pick start</button>
+   <button id="setMe" type="button">Start from me</button>
    <button id="setB" type="button" class="pri">Pick end</button>
    <button id="clearR" type="button">Clear</button>
   </div>

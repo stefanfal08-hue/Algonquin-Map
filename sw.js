@@ -1,6 +1,6 @@
 // Saves the whole app and the park data on the phone so it works with no signal.
 // Bump VERSION whenever any file changes, so phones pick up the new copy.
-const VERSION='v7-2026-12-13';
+const VERSION='v8-2026-12-13';
 const CACHE='algonquin-'+VERSION;
 const FILES=[
  './','index.html','manifest.webmanifest','core.js','app.js',
