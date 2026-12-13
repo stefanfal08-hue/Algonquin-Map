@@ -1,32 +1,43 @@
 # Algonquin canoe map
 
-An offline map of Algonquin Provincial Park for iPhone: lakes, portages with lengths,
-campsites, access points, fish species and depths for each lake, and a route planner.
+An offline map of Algonquin Provincial Park for canoe trips: lakes, portages with lengths,
+campsites, access points, fish species and depths for each lake, a route planner, and your
+own location on the map.
 
-## Put it on your iPhone (one-time setup, about 10 minutes)
+**Open it here: https://stefanfal08-hue.github.io/Algonquin-Map/**
 
-1. Make a free account at github.com.
-2. Click **+** (top right) → **New repository**. Name it `algonquin-map`, set it to **Public**, tick
-   **Add a README file**, and click **Create repository**.
-3. In the new repository click **Add file → Upload files**. Select all 16 files in this folder
-   (Cmd+A) and drag them in, then click **Commit changes**. Wait for it to finish uploading.
-4. Go to **Settings → Pages**. Under "Build and deployment" set **Source** to "Deploy from a branch",
-   **Branch** to `main` and the folder to `/ (root)`, then **Save**.
-5. Wait a minute or two, then refresh that page. It shows your link, like
-   `https://YOUR-NAME.github.io/algonquin-map/`.
-6. On your iPhone, open that link in **Safari** (not Chrome) with a signal.
-7. Wait until the badge at the top says **Offline ready ✓**.
-8. Tap **Share → Add to Home Screen → Add**. Open it from the new icon from now on.
+## Save it to your iPhone
+
+1. With Wi‑Fi or data on, open the link above in **Safari**.
+2. Wait a few seconds until the badge at the bottom says **Offline ready ✓**.
+3. Tap the **Share** button (the square with an up arrow), then **Add to Home Screen**, then **Add**.
+4. Open the map from the new canoe icon on your home screen from now on.
+
+To check it works with no signal, turn on **Airplane Mode** and open it from the icon.
 
 ## Before each trip
-Open the app once and check it says **Offline ready ✓**. Then it works with no signal.
 
-## Updating
-If new files are uploaded to GitHub later, open the app once with a signal and then close and reopen it
-to get the new version.
+Open the app once and make sure it says **Offline ready ✓**. After that it works with no signal.
 
-## Data
-- Map data © OpenStreetMap contributors (ODbL).
+## How to use it
+
+- **Find a lake or portage:** tap **Menu** and type a name, like "Burnt Island".
+- **Lake info:** tap any lake to see its size, depth, and the fish species recorded there.
+- **Plan a route:** tap **Menu → Pick start**, tap the map, then **Pick end** and tap again. You get the
+  paddling distance, number of portages, the longest portage and a rough travel time.
+- **Find yourself:** tap the round target button (bottom right). The blue dot uses GPS, which works
+  without cell signal. The first fix can take a minute or two in the backcountry.
+- **Night mode:** tap **Night** for a dark map that's easier on the eyes in the tent.
+- **Screenshots:** **Menu → Screenshot view** hides the buttons for a clean picture.
+
+## Important
+
+This map is a planning aid, not a replacement for the official Algonquin canoe routes map, a
+compass, or local knowledge. Portages, campsites and fish lists can be missing or out of date. Check
+current Ontario fishing regulations before you fish.
+
+## Data credits
+
+- Map data © OpenStreetMap contributors, available under the Open Database Licence (ODbL).
 - Fish species and lake depths: Ontario Ministry of Natural Resources, Aquatic Resource Area data.
   Contains information licensed under the Open Government Licence – Ontario.
-- Both are incomplete. Check the official Algonquin canoe routes map and fishing regulations before a trip.
