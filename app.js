@@ -17,9 +17,16 @@ $('#nightBtn').onclick=()=>{night=!night;store.set('night',night?'1':'0');applyT
 const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
 
 // ---------- map ----------
-const map=L.map('map',{zoomControl:true,attributionControl:true,minZoom:8,maxZoom:17,zoomSnap:0.5,renderer:L.svg({padding:0.4})});
+// iOS home-screen apps can report a viewport shorter than the screen; stretch to the full screen
+function fitScreen(){const st=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!st)return;
+ const portrait=innerHeight>=innerWidth,full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+ if(full>innerHeight)document.body.style.height=full+'px';else document.body.style.height='';if(typeof map!=='undefined')map.invalidateSize();}
+addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:17,zoomSnap:0.5,renderer:L.svg({padding:0.4})});
 map.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors · Ontario MNR (OGL-Ontario)');
+L.control.zoom({position:'bottomright'}).addTo(map);
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+fitScreen();
 const panes=[['lakes',300],['mask',360],['lines',400],['marks',450],['labels',500],['route',550]];
 for(const [n,z] of panes){map.createPane(n).style.zIndex=z;}
 map.getPane('mask').style.pointerEvents='none';map.getPane('labels').style.pointerEvents='none';

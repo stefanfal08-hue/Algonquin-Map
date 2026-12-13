@@ -27,7 +27,7 @@ body.night{--land:#1c2420;--lake:#1f4a5e;--shore:#3b8fb0;--river:#2f7898;--paddl
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 html{background:#dfe9c6}html.night{background:#1c2420}
-body{position:fixed;inset:0;background:var(--land);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;top:0;left:0;right:0;height:100vh;background:var(--land);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--ui);cursor:pointer}
 button.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
@@ -37,14 +37,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </head>
 <body>
 <style>
-header{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:flex;align-items:center;gap:6px;pointer-events:none}
+header{position:fixed;z-index:1000;bottom:calc(env(safe-area-inset-bottom) + 26px);left:calc(env(safe-area-inset-left) + 10px);display:flex;align-items:center;gap:6px;pointer-events:none}
 header>*{pointer-events:auto}
 header h1{display:none}
 header button,#offline{background:#1b2a20d9;color:#fff;border:1px solid #ffffff30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px #0003}
 header button{min-height:40px;padding:0 13px;font-size:14px;font-weight:600}
 #offline{font-size:12px;font-weight:600;padding:6px 10px;border-radius:14px;white-space:nowrap}
 #offline.ok{background:#2f9e44e6}
-@media(min-width:761px){header{right:calc(350px + 10px)}}
+
 </style>
 <header>
  <h1>Algonquin<span class="wide"> canoe map</span></h1>
@@ -65,7 +65,7 @@ main{flex:1;display:flex;position:relative;min-height:0}
 .pname{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);font:800 16px Archivo,sans-serif;color:var(--bar);text-shadow:0 0 4px var(--land),0 0 4px var(--land);pointer-events:none}
 body.night .pname{color:#cfe8d6}
 .pin div{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px #0007}
-#hint{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:50%;transform:translateX(-50%);background:var(--acc);color:#17211b;padding:9px 15px;border-radius:20px;z-index:900;display:none;font-weight:700;box-shadow:0 2px 8px #0005;max-width:90%;text-align:center}
+#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);background:var(--acc);color:#17211b;padding:9px 15px;border-radius:20px;z-index:900;display:none;font-weight:700;box-shadow:0 2px 8px #0005;max-width:90%;text-align:center}
 #card{position:absolute;left:10px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:900;background:#fffffff2;color:#17211b;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px #0004;display:none;max-width:300px;font-size:14px}
 #card strong{font-size:16px}
 #exitShot{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:900;display:none}
