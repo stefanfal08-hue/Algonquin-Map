@@ -12,7 +12,7 @@ const PARK=PARKS.algonquin;
 // ---------- theme ----------
 let night=store.get('night')==='1';
 function applyTheme(){document.body.classList.toggle('night',night);document.documentElement.classList.toggle('night',night);$('#nightBtn').textContent=night?'Day':'Night';$('#nightBtn').setAttribute('aria-pressed',night);
- document.querySelector('meta[name=theme-color]').content=night?'#0f1512':'#2f5d3a';if(D)restyle();}
+ document.querySelector('meta[name=theme-color]').content=night?'#1c2420':'#dfe9c6';if(D)restyle();}
 $('#nightBtn').onclick=()=>{night=!night;store.set('night',night?'1':'0');applyTheme();};
 const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
 
