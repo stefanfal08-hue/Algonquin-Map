@@ -1,6 +1,6 @@
 // Saves the whole app and the park data on the phone so it works with no signal.
 // Bump VERSION whenever any file changes, so phones pick up the new copy.
-const VERSION='v10-2026-12-13';
+const VERSION='v11-2026-12-13';
 const CACHE='algonquin-'+VERSION;
 const FILES=[
  './','index.html','manifest.webmanifest','core.js','app.js',
@@ -11,7 +11,8 @@ const FILES=[
  'algonquin.js'
 ];
 self.addEventListener('install',e=>{
- e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
+ // cache:'reload' skips the browser's short-term copy, so an update never saves old files
+ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('algonquin-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));

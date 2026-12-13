@@ -17,11 +17,10 @@ $('#nightBtn').onclick=()=>{night=!night;store.set('night',night?'1':'0');applyT
 const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
 
 // ---------- map ----------
-// iOS home-screen apps can report a viewport shorter than the screen; stretch to the full screen
-function fitScreen(){const st=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!st)return;
- const portrait=innerHeight>=innerWidth,full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
- if(full>innerHeight)document.body.style.height=full+'px';else document.body.style.height='';if(typeof map!=='undefined')map.invalidateSize();}
-addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+// iOS 26.1+ home-screen apps get a viewport that stops short of the bottom of the screen; the home bar is then
+// outside the page, so bottom controls don't need the home-bar gap
+(function(){const st=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(st&&Math.max(screen.width,screen.height)-Math.max(innerWidth,innerHeight)>=40)document.documentElement.classList.add('shortvp');})();
 const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:8,maxZoom:17,zoomSnap:0.5,renderer:L.svg({padding:0.4})});
 map.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors · Ontario MNR (OGL-Ontario)');
 L.control.zoom({position:'bottomright'}).addTo(map);
@@ -66,7 +65,6 @@ function stopLoc(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);w
 map.on('dragstart',()=>{if(follow){follow=false;locState();}});
 setInterval(()=>{if(meMark&&Date.now()-meTime>120000&&meMark.getElement())meMark.getElement().firstChild.classList.add('stale');},15000);
 L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
-fitScreen();
 const panes=[['lakes',300],['mask',360],['lines',400],['marks',450],['labels',500],['route',550]];
 for(const [n,z] of panes){map.createPane(n).style.zIndex=z;}
 map.getPane('mask').style.pointerEvents='none';map.getPane('labels').style.pointerEvents='none';
@@ -335,7 +333,9 @@ async function checkOffline(){
 }
 if(location.protocol==='file:'){$('#offline').textContent='Preview';}
 else if('serviceWorker' in navigator){
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(checkOffline).catch(()=>{$('#offline').textContent='Online only';});
+ const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload();}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();return r;}).then(()=>navigator.serviceWorker.ready).then(checkOffline).catch(()=>{$('#offline').textContent='Online only';});
  navigator.serviceWorker.addEventListener('controllerchange',checkOffline);
 }else $('#offline').textContent='Online only';
 
