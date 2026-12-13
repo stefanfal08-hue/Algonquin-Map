@@ -1,0 +1,16 @@
+{
+ "name": "Algonquin canoe map",
+ "short_name": "Algonquin",
+ "description": "Offline canoe-trip map of Algonquin Provincial Park with portages, campsites, fish species and a route planner.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#dfe9c6",
+ "theme_color": "#2f5d3a",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>Algonquin canoe map</title>
+<meta name="description" content="Offline canoe-trip map of Algonquin Provincial Park: lakes, portages, campsites, fish species and a route planner.">
+<meta name="theme-color" content="#2f5d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Algonquin">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+@font-face{font-family:Archivo;font-weight:400;src:url(archivo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-weight:600;src:url(archivo-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-weight:800;src:url(archivo-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo Narrow';font-weight:600;font-style:italic;src:url(archivo-narrow-latin-600-italic.woff2) format('woff2')}
+/* Day = style A, Night = style C */
+:root{--land:#dfe9c6;--lake:#a9d3ef;--shore:#5b9fcf;--river:#6aa9d8;--paddle:#2f6fae;--port:#c0392b;--camp:#e67e22;--lab:#1d5f94;--tagbg:#fff;--tagfg:#c0392b;--halo:#dfe9c6;
+ --ui:#fbfaf5;--ink:#17211b;--mute:#5b665f;--line:#d9d6cc;--bar:#2f5d3a;--acc:#e67e22;--mask:#2f5d3a}
+body.night{--land:#1c2420;--lake:#1f4a5e;--shore:#3b8fb0;--river:#2f7898;--paddle:#56b4d3;--port:#ff8a3d;--camp:#ffd43b;--lab:#9fd6ea;--tagbg:#ff8a3d;--tagfg:#111;--halo:#1c2420;
+ --ui:#151b18;--ink:#e6ece8;--mute:#93a198;--line:#2c3631;--bar:#0f1512;--acc:#ff8a3d;--mask:#000}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--ui);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--ui);cursor:pointer}
+button.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+header h1{font-size:18px;font-weight:800;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:transparent;color:#fff;border-color:#ffffff50;min-height:38px;padding:0 11px;font-size:14px}
+#offline{font-size:12px;font-weight:600;padding:3px 8px;border-radius:12px;background:#ffffff22;white-space:nowrap}
+#offline.ok{background:#2f9e44}
+@media(max-width:480px){.wide{display:none}}
+</style>
+<header>
+ <h1>Algonquin<span class="wide"> canoe map</span></h1>
+ <span id="offline">Saving…</span>
+ <button id="nightBtn" type="button" aria-pressed="false">Night</button>
+ <button id="menuBtn" type="button">Menu</button>
+</header>
+
+<style>
+main{flex:1;display:flex;position:relative;min-height:0}
+#map{flex:1;background:var(--land)}
+#map.leaflet-container{font-family:Archivo,system-ui,sans-serif;background:var(--land)}
+.lab{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);font:italic 600 13px 'Archivo Narrow',Archivo,sans-serif;color:var(--lab);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 2px var(--halo);pointer-events:none}
+.lab.big{font-size:15px;letter-spacing:.02em}
+.pt{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.pt span{font:700 10px Archivo,sans-serif;background:var(--tagbg);color:var(--tagfg);border:1px solid var(--port);padding:1px 4px;border-radius:3px}
+.pname{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);font:800 16px Archivo,sans-serif;color:var(--bar);text-shadow:0 0 4px var(--land),0 0 4px var(--land);pointer-events:none}
+body.night .pname{color:#cfe8d6}
+.pin div{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px #0007}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--acc);color:#17211b;padding:9px 15px;border-radius:20px;z-index:900;display:none;font-weight:700;box-shadow:0 2px 8px #0005;max-width:90%;text-align:center}
+#card{position:absolute;left:10px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:900;background:#fffffff2;color:#17211b;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px #0004;display:none;max-width:300px;font-size:14px}
+#card strong{font-size:16px}
+#exitShot{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:900;display:none}
+body.shot header,body.shot aside{display:none!important}
+body.shot #exitShot{display:block}
+body.shot.hasRoute #card{display:block}
+#loading{position:absolute;inset:0;z-index:1000;display:grid;place-items:center;background:var(--land);color:var(--ink);font-weight:600;text-align:center;padding:20px}
+.leaflet-popup-content-wrapper{border-radius:12px;background:var(--ui);color:var(--ink)}
+.leaflet-popup-tip{background:var(--ui)}
+.leaflet-popup-content{font:14px/1.45 Archivo,system-ui,sans-serif;margin:12px 14px;min-width:220px;max-width:280px}
+.leaflet-popup-content h3{margin:0 0 2px;font-size:17px;font-weight:800}
+.leaflet-popup-content .t{color:var(--mute);font-size:12px;margin-bottom:8px}
+.leaflet-popup-content .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.leaflet-popup-content .facts div{border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.leaflet-popup-content .facts b{display:block;font-size:15px}
+.leaflet-popup-content .facts span{font-size:11px;color:var(--mute)}
+.fish{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.fish span{font-size:12px;padding:2px 7px;border-radius:10px;background:#1d6fa51a;border:1px solid #1d6fa540}
+.fish span.game{background:#e67e2226;border-color:#e67e2280;font-weight:600}
+.leaflet-popup-content .small{font-size:11px;color:var(--mute);margin:6px 0 2px}
+.leaflet-popup-content button{min-height:36px;font-size:14px;margin:6px 6px 0 0}
+.leaflet-control-attribution{font-size:10px;background:#ffffffb0!important}
+body.night .leaflet-control-attribution{background:#000a!important;color:#aaa}
+body.night .leaflet-control-attribution a{color:#9fd6ea}
+.leaflet-bar a{background:var(--ui);color:var(--ink);border-color:var(--line)}
+</style>
+<main>
+ <div id="map"></div>
+ <div id="loading">Loading the park…</div>
+ <div id="hint"></div>
+ <div id="card"></div>
+ <button id="exitShot" class="pri" type="button">Exit screenshot view</button>
+
+<style>
+aside{width:350px;overflow-y:auto;border-left:1px solid var(--line);padding:12px 14px 40px;background:var(--ui);-webkit-overflow-scrolling:touch}
+aside h2{font-size:15px;font-weight:800;margin:18px 0 8px}
+aside h2:first-of-type{margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.two label{font-size:13px;color:var(--mute)}
+label.ly{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer}
+label.ly input{width:20px;height:20px;accent-color:var(--bar)}
+.sw{width:22px;height:0;border-top:4px solid;flex:none}
+.dot{width:14px;height:14px;flex:none}
+.n{margin-left:auto;color:var(--mute);font-size:13px}
+input[type=search],select,input[type=number]{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--ui)}
+#results{list-style:none;margin:6px 0 0;padding:0;max-height:240px;overflow-y:auto}
+#results li{padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+#results li small{color:var(--mute)}
+.pts{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:10px 0}
+.pts b{font-size:13px;color:var(--mute);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.big div{border:1px solid var(--line);border-radius:10px;padding:8px}
+.big strong{display:block;font-size:22px;font-weight:800;line-height:1.1}
+.big span{font-size:12px;color:var(--mute)}
+ol.legs{padding-left:20px;margin:6px 0}
+ol.legs li{margin:3px 0}
+ol.legs .p{color:var(--port);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+#menuBtn{display:none}
+@media(max-width:760px){
+ aside{position:absolute;inset:auto 0 0 0;width:auto;max-height:62%;z-index:950;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003;transform:translateY(105%);transition:transform .2s;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+ body.open aside{transform:none}
+ #menuBtn{display:block}
+ .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+}
+@media(min-width:761px){.grab{display:none}}
+</style>
+ <aside>
+  <div class="grab"></div>
+  <h2>Find a lake, portage or site</h2>
+  <input id="q" type="search" placeholder="e.g. Rain Lake, Burnt Island, Opeongo" autocomplete="off" autocorrect="off">
+  <ul id="results"></ul>
+
+  <h2>Plan a route</h2>
+  <div class="row">
+   <button id="setA" type="button" class="pri">Pick start</button>
+   <button id="setB" type="button" class="pri">Pick end</button>
+   <button id="clearR" type="button">Clear</button>
+  </div>
+  <div class="pts"><b>Start</b><span id="aTxt">Not set</span><b>End</b><span id="bTxt">Not set</span></div>
+  <div class="two">
+   <label>Avoid portages<select id="pen"><option value="1">No preference</option><option value="2" selected>A little</option><option value="4">A lot</option><option value="8">Strongly</option></select></label>
+   <label>Carry style<select id="carry"><option value="1">Single carry</option><option value="3" selected>Double carry</option></select></label>
+   <label>Paddle km/h<input id="spd" type="number" value="4" min="1" max="8" step="0.5" inputmode="decimal"></label>
+   <label>Walk km/h<input id="wspd" type="number" value="3" min="1" max="6" step="0.5" inputmode="decimal"></label>
+  </div>
+  <div id="route"><p class="note">Tap “Pick start”, then tap the map. Or open any lake or campsite and use “Start here” / “End here”.</p></div>
+  <div class="row"><button id="shotBtn" type="button">Screenshot view</button></div>
+
+  <h2>Layers</h2>
+  <div id="layers"></div>
+
+  <h2>Background</h2>
+  <select id="base"><option value="drawn">Drawn map (works offline)</option><option value="topo">Topographic (needs signal)</option><option value="sat">Satellite (needs signal)</option></select>
+
+  <h2>About the data</h2>
+  <p class="note" id="about">…</p>
+  <p class="note">Map data © OpenStreetMap contributors (ODbL). Fish species and lake depths: Ontario Ministry of Natural Resources, Aquatic Resource Area data; contains information licensed under the Open Government Licence – Ontario. Both are incomplete: portages, campsites and fish lists can be missing or out of date. Check the official Algonquin canoe routes map and fishing regulations before a trip.</p>
+ </aside>
+</main>
+
+<script src="leaflet.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
