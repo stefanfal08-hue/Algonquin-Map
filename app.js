@@ -312,6 +312,17 @@ $('#shotBtn').onclick=()=>{document.body.classList.add('shot');document.body.cla
 $('#exitShot').onclick=()=>{document.body.classList.remove('shot');setTimeout(()=>map.invalidateSize(),60);};
 $('#menuBtn').onclick=()=>document.body.classList.toggle('open');
 
+// ---------- screen measurements (tap the Offline badge 3 times) ----------
+let badgeTaps=0,badgeT=0;
+$('#offline').addEventListener('click',()=>{const now=Date.now();badgeTaps=now-badgeT<800?badgeTaps+1:1;badgeT=now;if(badgeTaps<3)return;badgeTaps=0;
+ const probe=document.createElement('div');probe.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(probe);
+ const cs=getComputedStyle(probe),vv=window.visualViewport,r=document.querySelector('#map').getBoundingClientRect();
+ const info=[`screen ${screen.width}×${screen.height}`,`inner ${innerWidth}×${innerHeight}`,`client ${document.documentElement.clientWidth}×${document.documentElement.clientHeight}`,
+  `visual ${vv?Math.round(vv.width)+'×'+Math.round(vv.height):'-'}`,`safe top ${cs.paddingTop} bottom ${cs.paddingBottom}`,
+  `body ${Math.round(document.body.getBoundingClientRect().height)} map ${Math.round(r.top)}–${Math.round(r.bottom)}`,
+  `standalone ${!!navigator.standalone} / ${matchMedia('(display-mode: standalone)').matches}`,`app ${document.querySelector('meta[name=app-version]').content}`];
+ probe.remove();hint(info.join('\n'),15000);});
+
 // ---------- offline status ----------
 async function checkOffline(){
  const el=$('#offline');
