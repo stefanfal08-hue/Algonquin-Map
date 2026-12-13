@@ -65,7 +65,7 @@ main{flex:1;display:flex;position:relative;min-height:0}
 .pname{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);font:800 16px Archivo,sans-serif;color:var(--bar);text-shadow:0 0 4px var(--land),0 0 4px var(--land);pointer-events:none}
 body.night .pname{color:#cfe8d6}
 .pin div{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px #0007}
-#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);background:var(--acc);color:#17211b;padding:9px 15px;border-radius:20px;z-index:900;display:none;font-weight:700;box-shadow:0 2px 8px #0005;max-width:90%;text-align:center}
+#hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#1b2a20f0;color:#fff;padding:14px 20px;border-radius:14px;z-index:1300;display:none;font-weight:600;font-size:16px;line-height:1.4;box-shadow:0 4px 20px #0006;width:max-content;max-width:min(84vw,360px);text-align:center;pointer-events:none}
 #card{position:absolute;left:10px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:900;background:#fffffff2;color:#17211b;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px #0004;display:none;max-width:300px;font-size:14px}
 #card strong{font-size:16px}
 #exitShot{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:900;display:none}
