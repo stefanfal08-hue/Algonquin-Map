@@ -209,7 +209,7 @@ const hint=(t,ms)=>{$('#hint').textContent=t;$('#hint').style.display=t?'block':
 $('#setA').onclick=()=>{pick='A';hint('Tap the map where you want to start');document.body.classList.remove('open');};
 $('#setB').onclick=()=>{pick='B';hint('Tap the map where you want to end');document.body.classList.remove('open');};
 $('#clearR').onclick=()=>{pts={A:null,B:null};['A','B'].forEach(k=>{if(mk[k])map.removeLayer(mk[k]);mk[k]=null;});lastRoute=null;$('#aTxt').textContent=$('#bTxt').textContent='Not set';drawRoute();showRoute();};
-map.on('click',e=>{if(pick){setPoint(pick,e.latlng);pick=null;hint('');}});
+map.on('click',e=>{document.body.classList.remove('open');if(pick){setPoint(pick,e.latlng);pick=null;hint('');}});
 function setPoint(which,latlng){
  if(!GR){hint('Map is still loading',2000);return;}
  const n=Core.nearest(GR,[latlng.lat,latlng.lng],3000);

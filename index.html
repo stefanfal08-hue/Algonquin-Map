@@ -27,7 +27,7 @@ body.night{--land:#1c2420;--lake:#1f4a5e;--shore:#3b8fb0;--river:#2f7898;--paddl
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 html{background:#2f5d3a}html.night{background:#0f1512}
-body{background:var(--bar);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:var(--land);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--ui);cursor:pointer}
 button.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
@@ -37,12 +37,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </head>
 <body>
 <style>
-header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-header h1{font-size:18px;font-weight:800;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header button{background:transparent;color:#fff;border-color:#ffffff50;min-height:38px;padding:0 11px;font-size:14px}
-#offline{font-size:12px;font-weight:600;padding:3px 8px;border-radius:12px;background:#ffffff22;white-space:nowrap}
-#offline.ok{background:#2f9e44}
-@media(max-width:480px){.wide{display:none}}
+header{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:flex;align-items:center;gap:6px;pointer-events:none}
+header>*{pointer-events:auto}
+header h1{display:none}
+header button,#offline{background:#1b2a20d9;color:#fff;border:1px solid #ffffff30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px #0003}
+header button{min-height:40px;padding:0 13px;font-size:14px;font-weight:600}
+#offline{font-size:12px;font-weight:600;padding:6px 10px;border-radius:14px;white-space:nowrap}
+#offline.ok{background:#2f9e44e6}
+@media(min-width:761px){header{right:calc(350px + 10px)}}
 </style>
 <header>
  <h1>Algonquin<span class="wide"> canoe map</span></h1>
@@ -54,6 +56,7 @@ header button{background:transparent;color:#fff;border-color:#ffffff50;min-heigh
 <style>
 main{flex:1;display:flex;position:relative;min-height:0}
 #map{flex:1;background:var(--land)}
+.leaflet-top{top:env(safe-area-inset-top)}.leaflet-bottom{bottom:env(safe-area-inset-bottom)}.leaflet-left{left:env(safe-area-inset-left)}.leaflet-right{right:env(safe-area-inset-right)}
 #map.leaflet-container{font-family:Archivo,system-ui,sans-serif;background:var(--land)}
 .lab{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);font:italic 600 13px 'Archivo Narrow',Archivo,sans-serif;color:var(--lab);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 2px var(--halo);pointer-events:none}
 .lab.big{font-size:15px;letter-spacing:.02em}
@@ -62,7 +65,7 @@ main{flex:1;display:flex;position:relative;min-height:0}
 .pname{background:none;border:0;white-space:nowrap;transform:translate(-50%,-50%);font:800 16px Archivo,sans-serif;color:var(--bar);text-shadow:0 0 4px var(--land),0 0 4px var(--land);pointer-events:none}
 body.night .pname{color:#cfe8d6}
 .pin div{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px #0007}
-#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--acc);color:#17211b;padding:9px 15px;border-radius:20px;z-index:900;display:none;font-weight:700;box-shadow:0 2px 8px #0005;max-width:90%;text-align:center}
+#hint{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:50%;transform:translateX(-50%);background:var(--acc);color:#17211b;padding:9px 15px;border-radius:20px;z-index:900;display:none;font-weight:700;box-shadow:0 2px 8px #0005;max-width:90%;text-align:center}
 #card{position:absolute;left:10px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:900;background:#fffffff2;color:#17211b;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px #0004;display:none;max-width:300px;font-size:14px}
 #card strong{font-size:16px}
 #exitShot{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:900;display:none}
@@ -124,8 +127,8 @@ ol.legs .p{color:var(--port);font-weight:600}
 .note{font-size:13px;color:var(--mute)}
 #menuBtn{display:none}
 @media(max-width:760px){
- aside{position:absolute;inset:auto 0 0 0;width:auto;max-height:62%;z-index:950;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003;transform:translateY(105%);transition:transform .2s;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
- body.open aside{transform:none}
+ aside{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:65%;z-index:1100;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003;transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .2s,visibility 0s .2s;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+ body.open aside{transform:none;visibility:visible;transition:transform .2s}
  #menuBtn{display:block}
  .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
 }
